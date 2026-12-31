@@ -34,6 +34,21 @@ EOT
     ])
     error_message = "must be a valid Azure resource ID"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.iotcentral_organizations : (
+        can(regex("^[a-z0-9][a-z0-9-]{0,47}[a-z0-9]$", v.organization_id))
+      )
+    ])
+    error_message = "iot central organizationId is invalid, regex pattern: ^(?!-)[a-z0-9-]{1,48}[a-z0-9]$"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iotcentral_organizations : (
+        v.parent_organization_id == null || (can(regex("^[a-z0-9][a-z0-9-]{0,47}[a-z0-9]$", v.parent_organization_id)))
+      )
+    ])
+    error_message = "iot central organizationId is invalid, regex pattern: ^(?!-)[a-z0-9-]{1,48}[a-z0-9]$"
+  }
 }
 
